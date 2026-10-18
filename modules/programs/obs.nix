@@ -17,6 +17,6 @@
   programs.obs-studio = {
     enable = true;
     enableVirtualCamera = true;
-    plugins = [pkgs.obs-studio-plugins.obs-vkcapture];
+    plugins = [pkgs.obs-studio-plugins.obs-vkcapture pkgs.obs-studio-plugins.obs-multi-rtmp];
   };
 }
