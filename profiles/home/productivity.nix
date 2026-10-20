@@ -8,6 +8,7 @@
     gnome-pomodoro
     libreoffice-qt-stable
     bitwarden-desktop
+    chatgpt
 
     # KDE PIM suite
     kdePackages.kalarm
