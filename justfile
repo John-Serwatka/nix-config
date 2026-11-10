@@ -27,10 +27,13 @@ repo := "John-Serwatka/nix-config"
 hov_root := "/home/withrin/PocketLoreStudios/Swiggins/HoV/Kiosk"
 hov_dir := hov_root / "build"
 
-# Veilkeeper working area. Godot exports the kiosk build straight here, run.sh
-# and all, so there is nothing to unpack and no prep step mirroring `hov-prep`
-# — the export directory is deployable exactly as it lands.
-veilkeeper_dir := "/home/withrin/PocketLoreStudios/Projects/Veilkeeper/Builds/Kiosk"
+# Veilkeeper checkout. The kiosk recipes ask it where `just export-kiosk` writes
+# (its tools/build-paths.sh, the helper the export itself uses) instead of
+# keeping a copy of the path here. The copy that used to live here went stale
+# when Veilkeeper moved its builds out of Nextcloud, and kiosk-deploy-veilkeeper
+# then shipped a five-week-old build with no error (OPS-11). Set VEILKEEPER_REPO
+# on a machine that keeps the checkout somewhere else.
+veilkeeper_repo := env('VEILKEEPER_REPO', home_directory() / "Desktop/pocketlore/Veilkeeper")
 
 # Show all available recipes (runs when `just` is called with no arguments).
 default:
@@ -401,14 +404,28 @@ kiosk-deploy-hov host: hov-prep
     just kiosk-deploy {{ hov_dir }} HordeOfViscount {{ host }}
 
 # No prep dependency, unlike the hov recipes: the Godot export is already a
-# runnable tree. `Veilkeeper` matches the directory name already on the boxes,
-# so a redeploy replaces in place rather than orphaning the old build under a
-# second name.
+# runnable tree, run.sh and all. `Veilkeeper` matches the directory name already
+# on the boxes, so a redeploy replaces in place rather than orphaning the old
+# build under a second name.
+
+# Print the directory `just export-kiosk` writes to on this machine.
+_veilkeeper-kiosk-dir:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    repo="{{ veilkeeper_repo }}"
+    [ -f "$repo/tools/build-paths.sh" ] || {
+      echo "no Veilkeeper checkout at $repo; set VEILKEEPER_REPO" >&2; exit 1; }
+    source "$repo/tools/build-paths.sh"
+    preset_dir 'Linux Kiosk' "$repo/export_presets.cfg"
 
 # Deploy Veilkeeper to <host>.
 [group('kiosk')]
 kiosk-deploy-veilkeeper host:
-    just kiosk-deploy {{ veilkeeper_dir }} Veilkeeper {{ host }}
+    #!/usr/bin/env bash
+    set -euo pipefail
+    host="{{ host }}"
+    dir=$(just _veilkeeper-kiosk-dir)
+    just kiosk-deploy "$dir" Veilkeeper "$host"
 
 # Stage the Windows build into win-build/ and add its wine launcher.
 [group('kiosk')]
@@ -535,7 +552,10 @@ run-local dir=hov_dir:
 # Run Veilkeeper locally with the kiosk library environment.
 [group('kiosk')]
 run-local-veilkeeper:
-    just run-local {{ veilkeeper_dir }}
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dir=$(just _veilkeeper-kiosk-dir)
+    just run-local "$dir"
 
 # Show which build is live on a kiosk, and what else is sitting in /opt/kiosk.
 [group('kiosk')]
