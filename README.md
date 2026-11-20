@@ -106,6 +106,28 @@ in asusd's writable configuration. Use `asusctl profile get` after plugging or
 unplugging to verify the active profile; inspect failures with
 `journalctl -u asus-power-policy -u asusd -b`.
 
+### DisplayLink rebuild prerequisite
+
+The laptop's DisplayLink driver uses a vendor archive that nixpkgs requires
+you to download separately. A flake update that changes the driver version
+can therefore fail with `displaylink-<version>.zip`, even when `nix flake
+check` succeeds. Fetch the archive on the machine doing the build.
+
+For DisplayLink 6.3 in the current lockfile, review the
+[vendor license](https://www.synaptics.com/products/displaylink-usb-graphics-software-ubuntu-63),
+then download it into the Nix store with the expected hash:
+
+```bash
+nix-prefetch-url --name displaylink-630.zip \
+  'https://www.synaptics.com/sites/default/files/exe_files/2026-06/DisplayLink%20USB%20Graphics%20Software%20for%20Ubuntu6.3-EXE.zip' \
+  'sha256-cmmFbHUnBgxRMhXOG1o2/vB02Oicq4m8qxPfNCrM4Jg='
+just build
+```
+
+After the build passes, `just rebuild` activates it. For a later driver
+version, use the archive name and download instructions from the failed
+derivation's build log (`nix log /nix/store/<derivation>.drv`).
+
 ## Formatting
 
 ```bash

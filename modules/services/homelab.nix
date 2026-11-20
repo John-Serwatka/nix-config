@@ -27,7 +27,8 @@ in {
     # does not answer. The one name that needs pinning is `core` itself (below);
     # every service name resolves through public DNS (core's tailnet IP) or
     # the router (its LAN IP).
-    services.tailscale.enable = true;
+    # TEMP (2026-11-20): tailscale disabled while debugging home internet.
+    # services.tailscale.enable = true;
 
     # No private CAs are trusted any more. pi-server's and core's Caddy
     # internal CAs only ever signed `tls internal` names, and the last of those

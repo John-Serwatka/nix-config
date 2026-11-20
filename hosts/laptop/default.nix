@@ -38,7 +38,14 @@
   networking.hostName = "laptop";
   myConfig.networking.enableManager = true;
   myConfig.networking.openTCPPorts = [25565];
-  myConfig.homelab.useTailnet = true;
+  # TEMP (2026-11-20): tailscale disabled while debugging home internet.
+  # With it off, `core` resolves to the LAN address instead of the tailnet one.
+  # myConfig.homelab.useTailnet = true;
+
+  # The MT7921 (mt7921e) drops packets with Wi-Fi power save on, even at full
+  # signal: 10-37% ping loss and 5 s DNS timeouts on 2026-11-20, 0% with it
+  # off. NetworkManager otherwise leaves the driver default (on).
+  networking.networkmanager.wifi.powersave = false;
 
   # Installs the Plasma integration and opens its TCP/UDP ports (1714–1764).
   programs.kdeconnect.enable = true;

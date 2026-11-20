@@ -155,15 +155,16 @@ in {
   #   * SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt \
   #       nix run nixpkgs#sops -- secrets/secrets.yaml   # set tailscale_authkey
   # A bad key costs only the auto-join: the box still boots and LAN SSH works.
-  services.tailscale.enable = true;
-  services.tailscale.authKeyFile = config.sops.secrets.tailscale_authkey.path;
-  networking.firewall.trustedInterfaces = ["tailscale0"];
+  # TEMP (2026-11-20): tailscale disabled while debugging home internet.
+  # services.tailscale.enable = true;
+  # services.tailscale.authKeyFile = config.sops.secrets.tailscale_authkey.path;
+  # networking.firewall.trustedInterfaces = ["tailscale0"];
 
   # Consumed by tailscale above. Declared here rather than in the shared
   # core/sops.nix so it is kiosk-scoped — desktop/laptop never decrypt a key
   # they don't use. It must exist in secrets.yaml or sops-install-secrets fails
   # activation, so keep a placeholder there rather than deleting the entry.
-  sops.secrets.tailscale_authkey = {};
+  # sops.secrets.tailscale_authkey = {};
 
   # Remote *config* deploys (`just deploy <host>`): nixos-rebuild builds on the
   # desktop and nix-copy-closure pushes the result here. Those paths are built
